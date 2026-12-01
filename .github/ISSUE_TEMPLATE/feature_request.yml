@@ -1,0 +1,30 @@
+name: Feature request
+description: Suggest a focused improvement to RoadLab.
+title: "[Feature]: "
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: >-
+        Keep the proposal focused on the educational, retrospective project. Do not include personal or sensitive accident records, credentials, or private data.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem would this solve?
+      description: Describe the user need or limitation.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What would you like to see?
+      description: Describe the smallest useful change.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives or context
+      description: Mention alternatives you considered or relevant project context.
+    validations:
+      required: false

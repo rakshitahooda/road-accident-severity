@@ -1,0 +1,43 @@
+name: Bug report
+description: Report a reproducible problem in RoadLab.
+title: "[Bug]: "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: >-
+        Please share only the minimum details needed to reproduce the problem. Use synthetic or public sample inputs; do not include personal or sensitive accident records, credentials, or private data.
+  - type: textarea
+    id: summary
+    attributes:
+      label: What went wrong?
+      description: Describe the problem and where you encountered it.
+      placeholder: A concise description of the unexpected behavior.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: How can we reproduce it?
+      description: Give the smallest set of steps and safe sample inputs.
+      placeholder: |
+        1. Start ...
+        2. Enter ...
+        3. Observe ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect, and what happened instead?
+      description: Include any relevant error message, without secrets or private data.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Python version, operating system, or browser, if relevant.
+      placeholder: Python 3.12, Windows 11
+    validations:
+      required: false
