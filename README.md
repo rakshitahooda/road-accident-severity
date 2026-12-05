@@ -13,6 +13,8 @@ A reproducible machine-learning experiment with a working local web interface an
 ## On this page
 
 - [What makes this more than a notebook](#what-makes-this-more-than-a-notebook)
+- [How it fits together](#how-it-fits-together)
+- [Project guides](#project-guides)
 - [Quick start](#quick-start)
 - [Measured result](#measured-result)
 - [API example](#api-example)
@@ -28,6 +30,33 @@ A reproducible machine-learning experiment with a working local web interface an
 - Grouped out-of-fold fatal-score cutoff exploration shows fatal-recall/false-alarm trade-offs without choosing a cutoff or touching the test holdout.
 - Real local single/batch inference, strict input validation, OpenAPI documentation, responsive UI, automated tests and GitHub Actions.
 - Dataset hash checks, exact dependency versions, saved experiment metadata, model card and reproducible training command.
+
+## How it fits together
+
+```mermaid
+flowchart LR
+    CSV["Reviewed CSV source"] --> HASH["Verify SHA-256"]
+    HASH --> SPLIT["Grouped train / validation / test"]
+    SPLIT --> FIT["Fit preprocessing and compare models"]
+    FIT --> SELECT["Select on validation; lock test"]
+    SELECT --> ART["Model, schema and metrics artifacts"]
+    ART --> API["FastAPI metadata and batch prediction"]
+    API --> UI["Responsive browser interface"]
+
+    CODE["Python 3.11 / 3.12"] --> CI["GitHub Actions"]
+    CI --> TESTS["Tests, lint and browser smoke check"]
+    TESTS -. "rebuilds and checks" .-> ART
+```
+
+## Project guides
+
+| If you want to... | Open... |
+|---|---|
+| Interpret the results and limitations | [Model card](docs/MODEL-CARD.md) |
+| Understand the design and trade-offs | [Design decisions](docs/DESIGN.md) |
+| Reproduce the checks | [Validation record](docs/VALIDATION.md) |
+| Walk through a prediction and explain the work | [Learning guide](docs/LEARNING.md) |
+| Check dataset scope and provenance | [Data notes](docs/DATA.md) |
 
 ## Quick start
 
