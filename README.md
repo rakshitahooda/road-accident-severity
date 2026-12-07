@@ -21,6 +21,7 @@ A reproducible machine-learning experiment with a working local web interface an
 - [Project structure](#project-structure)
 - [Data, scope and attribution](#data-scope-and-attribution)
 - [How to cite](#how-to-cite)
+- [License](#license)
 
 ## What makes this more than a notebook
 
@@ -150,6 +151,10 @@ docs/             model card, design notes and learning guide
 The supplied Samatrix material describes Addis Ababa police accident records from 2017-2020 and links to the [public CSV mirror](https://github.com/avikumart/Road-Traffic-Severity-Classification-Project/blob/main/RTA%20Dataset.csv). This repository independently implements the educational task; it does not redistribute Samatrix's proprietary submission sheet, course notebook or class roster. The mirror's original provenance and redistribution terms are not established here, so the dataset is downloaded separately rather than bundled or relicensed. See [data notes](docs/DATA.md).
 
 Read the [model card](docs/MODEL-CARD.md), [design decisions](docs/DESIGN.md), and [learning guide](docs/LEARNING.md) before interpreting the demo. Participation follows the [RoadLab community code of conduct](CODE_OF_CONDUCT.md). To help improve RoadLab, read [CONTRIBUTING.md](CONTRIBUTING.md); to report a security concern privately, follow [SECURITY.md](SECURITY.md). This is retrospective classification of an already-recorded accident, not prediction of a crash, pre-crash severity forecasting, a production service or emergency triage. No independent temporal, geographic or prospective evaluation has been performed.
+
+## License
+
+The RoadLab source code in this repository is released under the [MIT License](LICENSE). The reviewed dataset is not bundled or relicensed here; see [Data, scope and attribution](#data-scope-and-attribution) before downloading it.
 
 ## How to cite
 
