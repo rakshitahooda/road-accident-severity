@@ -142,10 +142,11 @@ roadlab/core.py     feature contract and input validation
 roadlab/train.py    dataset integrity, grouped experiment, metrics and artifacts
 roadlab/api.py      local inference and metadata API
 web/               responsive, live model interface
+scripts/check_ui.py browser smoke check helper used by CI
 artifacts/         measured metrics, schema, training examples and charts
 RoadLab.ipynb      guided reproducible experiment
 tests/            contract, inference, failure and split-audit tests
-docs/             model card, design notes and learning guide
+docs/             model card, design notes, validation record, learning guide, data notes and contribution notes
 ```
 
 ## Data, scope and attribution
