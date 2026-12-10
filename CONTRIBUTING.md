@@ -27,6 +27,7 @@ python -m pip install -r requirements-dev.txt
 python -m roadlab.train
 python -m pytest -q
 python -m ruff check roadlab tests scripts
+python -m uvicorn roadlab.api:app --host 127.0.0.1 --port 8000
 ```
 
 Open http://127.0.0.1:8000 for the interface and http://127.0.0.1:8000/docs for the API.

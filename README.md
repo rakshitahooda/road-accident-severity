@@ -61,6 +61,7 @@ flowchart LR
 | Reproduce the checks | [Validation record](docs/VALIDATION.md) |
 | Walk through a prediction and explain the work | [Learning guide](docs/LEARNING.md) |
 | Check dataset scope and provenance | [Data notes](docs/DATA.md) |
+| Understand how to contribute | [Contribution notes](docs/CONTRIBUTIONS.md) |
 
 ## Quick start
 
