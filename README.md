@@ -20,6 +20,7 @@ A reproducible machine-learning experiment with a working local web interface an
 - [Quick start](#quick-start)
 - [Measured result](#measured-result)
 - [API example](#api-example)
+- [Troubleshooting](#troubleshooting)
 - [Project structure](#project-structure)
 - [Data, scope and attribution](#data-scope-and-attribution)
 - [How to cite](#how-to-cite)
@@ -135,6 +136,14 @@ print(response.json())
 ```
 
 `POST /api/predict` accepts 1-100 records. Every feature must be present; use `null` for unknown values. Unknown categories, invalid numeric ranges and extra fields are rejected. Responses contain a predicted class and uncalibrated class scores, not a clinically or operationally reliable risk estimate. No input is persisted by application code. The service deliberately binds to localhost in the documented command; it has no authentication and must not be exposed directly to the internet.
+
+## Troubleshooting
+
+- `503 Train the model first: python -m roadlab.train`: the saved artifacts are missing. Run `python -m roadlab.train` from the repository root, then start the API again.
+- `503 Model artifacts missing`: the API started but `artifacts/model.joblib`, `artifacts/schema.json`, `artifacts/metrics.json` or `artifacts/examples.json` is missing or incomplete. Run training again and check that all four files exist in `artifacts/`.
+- `Dataset checksum differs from the reviewed source snapshot`: the downloaded CSV does not match the reviewed snapshot. Delete the downloaded CSV, run `python -m roadlab.train` again to download a fresh copy, and do not edit the CSV by hand.
+- Port 8000 is already in use: stop the other server using that port, or start RoadLab with a different port and open that address instead, for example `python -m uvicorn roadlab.api:app --host 127.0.0.1 --port 8001` and then open http://127.0.0.1:8001.
+- `ModuleNotFoundError` for a dependency: reinstall the development requirements with `python -m pip install -r requirements-dev.txt` using the same Python interpreter that runs the tests and the API.
 
 ## Project structure
 
