@@ -20,6 +20,7 @@ A reproducible machine-learning experiment with a working local web interface an
 - [Quick start](#quick-start)
 - [Measured result](#measured-result)
 - [API example](#api-example)
+- [API endpoints](#api-endpoints)
 - [Troubleshooting](#troubleshooting)
 - [Project structure](#project-structure)
 - [Data, scope and attribution](#data-scope-and-attribution)
@@ -136,6 +137,16 @@ print(response.json())
 ```
 
 `POST /api/predict` accepts 1-100 records. Every feature must be present; use `null` for unknown values. Unknown categories, invalid numeric ranges and extra fields are rejected. Responses contain a predicted class and uncalibrated class scores, not a clinically or operationally reliable risk estimate. No input is persisted by application code. The service deliberately binds to localhost in the documented command; it has no authentication and must not be exposed directly to the internet.
+
+### API endpoints
+
+| Endpoint | Returns |
+|---|---|
+| `GET /` | The web interface (`web/index.html`). |
+| `GET /health` | `{"status": "ready"}` when the model artifacts load; HTTP 503 with a train-first message when they are missing. |
+| `GET /api/metadata` | The schema, metrics and example records from `artifacts/`; HTTP 503 when the artifacts are missing. |
+| `POST /api/predict` | One prediction per record (`label` plus per-class `scores`) with the uncalibrated-scores warning; HTTP 422 when a record is invalid. |
+| `GET /static/...` | Static files from `web/`, mounted at `/static`. |
 
 ## Troubleshooting
 
