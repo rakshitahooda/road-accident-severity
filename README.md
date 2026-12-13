@@ -18,6 +18,7 @@ A reproducible machine-learning experiment with a working local web interface an
 - [How it fits together](#how-it-fits-together)
 - [Project guides](#project-guides)
 - [Quick start](#quick-start)
+- [Dependency files](#dependency-files)
 - [Measured result](#measured-result)
 - [API example](#api-example)
 - [API endpoints](#api-endpoints)
@@ -96,6 +97,16 @@ python -m uvicorn roadlab.api:app --host 127.0.0.1 --port 8000
 Open **http://127.0.0.1:8000** for the interface, or **http://127.0.0.1:8000/docs** for the API. Training downloads the reviewed public CSV mirror if missing, then verifies its SHA-256 before use. Raw data and serialized model are not committed. Training takes approximately a minute on the development machine; actual time varies. The ZIP release includes a trained model for convenience; only load joblib files you trust.
 
 For the optional notebook, install `pip install -r requirements-notebook.txt`, then run `jupyter lab` and open `RoadLab.ipynb` from the repository root. Its cells call the same tested code rather than maintaining a second training implementation. It is supplied unexecuted; measured outputs are in `artifacts/metrics.json`.
+
+## Dependency files
+
+| File | Use it for |
+|---|---|
+| `requirements.txt` | Runtime only: pandas, NumPy, scikit-learn, joblib, FastAPI, uvicorn, pydantic and matplotlib, each pinned to an exact version. |
+| `requirements-dev.txt` | Development: everything in `requirements.txt` plus pytest, httpx, ruff and Playwright for tests, linting and the browser smoke check. |
+| `requirements-notebook.txt` | Optional notebook: everything in `requirements-dev.txt` plus JupyterLab and ipykernel. |
+
+The Quick start commands install `requirements-dev.txt`, so one install covers training, tests, linting and the API. `pyproject.toml` repeats the same eight runtime pins as package metadata; keep the two lists in step when a version changes. CI installs `requirements-dev.txt`, trains the model, then runs pytest, ruff, a JavaScript syntax check and the Playwright browser smoke check on Python 3.11 and 3.12.
 
 ## Measured result
 
