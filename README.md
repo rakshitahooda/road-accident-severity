@@ -139,13 +139,24 @@ These results are not directly comparable with the earlier study implementation:
 ## API example
 
 ```python
-import requests
+import json
+import urllib.request
+
 base = 'http://127.0.0.1:8000'
-example = requests.get(base + '/api/metadata').json()['examples'][0]
-response = requests.post(base + '/api/predict', json={'records': [example]})
-response.raise_for_status()
-print(response.json())
+with urllib.request.urlopen(base + '/api/metadata') as response:
+    example = json.load(response)['examples'][0]
+payload = json.dumps({'records': [example]}).encode('utf-8')
+request = urllib.request.Request(
+    base + '/api/predict',
+    data=payload,
+    headers={'Content-Type': 'application/json'},
+    method='POST',
+)
+with urllib.request.urlopen(request) as response:
+    print(json.load(response))
 ```
+
+This example uses only the Python standard library, so it works with the runtime requirements alone; no extra HTTP client needs to be installed.
 
 `POST /api/predict` accepts 1-100 records. Every feature must be present; use `null` for unknown values. Unknown categories, invalid numeric ranges and extra fields are rejected. Responses contain a predicted class and uncalibrated class scores, not a clinically or operationally reliable risk estimate. No input is persisted by application code. The service deliberately binds to localhost in the documented command; it has no authentication and must not be exposed directly to the internet.
 
