@@ -227,6 +227,33 @@ def test_grouped_cv_splits_keep_feature_profiles_together():
     assert np.all(validation_counts == 1)
 
 
+@pytest.mark.parametrize("n_splits", [2.5, "5", True, None])
+def test_grouped_cv_splits_rejects_non_integer_fold_counts(n_splits):
+    import numpy as np
+    from roadlab.train import grouped_cv_splits
+
+    y = np.repeat(["Fatal injury", "Serious Injury", "Slight Injury"], 10)
+    groups = np.tile(np.arange(10), 3)
+    with pytest.raises(ValueError, match="integer"):
+        grouped_cv_splits(y, groups, n_splits=n_splits)
+
+
+def test_grouped_cv_splits_rejects_out_of_range_and_bad_inputs():
+    import numpy as np
+    from roadlab.train import grouped_cv_splits
+
+    y = np.array(["a", "b", "a", "b"])
+    groups = np.array([1, 2, 3, 4])
+    with pytest.raises(ValueError, match="at least two"):
+        grouped_cv_splits(y, groups, n_splits=1)
+    with pytest.raises(ValueError, match="at least two"):
+        grouped_cv_splits(y, groups, n_splits=5)
+    with pytest.raises(ValueError, match="aligned"):
+        grouped_cv_splits(y, groups[:3], n_splits=2)
+    with pytest.raises(ValueError, match="missing"):
+        grouped_cv_splits(y, np.array([1, 2, None, 4], dtype=object), n_splits=2)
+
+
 def test_fatal_score_threshold_curve_exposes_recall_false_alarm_tradeoff():
     from roadlab.train import fatal_score_threshold_curve
 

@@ -110,6 +110,8 @@ def grouped_cv_splits(y, groups, n_splits=5):
         raise ValueError("y and groups must be aligned nonempty one-dimensional arrays")
     if pd.isna(group_values).any():
         raise ValueError("groups must not contain missing values")
+    if isinstance(n_splits, (bool, np.bool_)) or not isinstance(n_splits, (int, np.integer)):
+        raise ValueError("n_splits must be an integer")
     if n_splits < 2 or pd.Series(group_values).nunique() < n_splits:
         raise ValueError("n_splits must be at least two and no greater than the number of groups")
     splitter = StratifiedGroupKFold(n_splits=n_splits, shuffle=True, random_state=SEED)
