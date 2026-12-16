@@ -353,9 +353,30 @@ def test_profile_cluster_bootstrap_rejects_misaligned_rows():
     import numpy as np
     from roadlab.train import profile_cluster_bootstrap_macro_f1
 
-    with pytest.raises(ValueError, match="same nonzero length"):
+    with pytest.raises(ValueError, match="aligned"):
         profile_cluster_bootstrap_macro_f1(np.array(["a"]), np.array(["a", "b"]), np.array(["g"]), ["a", "b"])
 
+
+
+def test_profile_cluster_bootstrap_macro_f1_rejects_invalid_inputs():
+    import numpy as np
+    from roadlab.train import profile_cluster_bootstrap_macro_f1
+
+    truth = np.array(["fatal", "serious"])
+    predicted = np.array(["fatal", "serious"])
+    groups = np.array(["profile-a", "profile-b"])
+    labels = ["fatal", "serious"]
+
+    with pytest.raises(ValueError, match="aligned"):
+        profile_cluster_bootstrap_macro_f1(truth.reshape(1, 2), predicted, groups, labels)
+    with pytest.raises(ValueError, match="unique classes"):
+        profile_cluster_bootstrap_macro_f1(truth, predicted, groups, ["fatal", "fatal"])
+    with pytest.raises(ValueError, match="unique classes"):
+        profile_cluster_bootstrap_macro_f1(truth, predicted, groups, [])
+    for bad_resamples in (0, 2.5, True):
+        with pytest.raises(ValueError, match="positive integer"):
+            profile_cluster_bootstrap_macro_f1(
+                truth, predicted, groups, labels, n_resamples=bad_resamples)
 
 
 def test_profile_cluster_bootstrap_fatal_recall_is_reproducible_and_counted():

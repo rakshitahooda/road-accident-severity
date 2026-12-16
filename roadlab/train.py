@@ -338,10 +338,15 @@ def profile_cluster_bootstrap_macro_f1(y, prediction, groups, labels, n_resample
     truth = np.asarray(y)
     predicted = np.asarray(prediction)
     group_values = np.asarray(groups)
-    if len(truth) == 0 or len(truth) != len(predicted) or len(truth) != len(group_values):
-        raise ValueError("y, prediction and groups must have the same nonzero length")
-    if not labels or n_resamples < 1:
-        raise ValueError("labels and at least one bootstrap resample are required")
+    if truth.ndim != 1 or predicted.ndim != 1 or group_values.ndim != 1 or len(truth) == 0 or len(truth) != len(predicted) or len(truth) != len(group_values):
+        raise ValueError("y, prediction and groups must be aligned nonempty one-dimensional arrays")
+    if isinstance(labels, (str, bytes)):
+        raise ValueError("labels must be a nonempty sequence of unique classes")
+    labels = list(labels)
+    if not labels or len(set(labels)) != len(labels):
+        raise ValueError("labels must be a nonempty sequence of unique classes")
+    if isinstance(n_resamples, (bool, np.bool_)) or not isinstance(n_resamples, (int, np.integer)) or n_resamples < 1:
+        raise ValueError("n_resamples must be a positive integer")
     group_codes, unique_groups = pd.factorize(group_values, sort=False)
     if (group_codes < 0).any():
         raise ValueError("groups must not contain missing values")
