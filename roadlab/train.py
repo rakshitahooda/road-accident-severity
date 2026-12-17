@@ -301,15 +301,26 @@ def development_grouped_cross_validation(X, y, groups, n_splits=5):
 
 def fatal_error_analysis(y, prediction, labels, fatal_label="Fatal injury"):
     """Summarize fatal-labelled validation rows without exporting row-level examples."""
+    if isinstance(labels, (str, bytes)):
+        raise ValueError("labels must be a sequence of label strings")
+    labels = list(labels)
+    if not labels or any(not isinstance(label, str) or not label for label in labels):
+        raise ValueError("labels must be nonempty strings")
+    if len(set(labels)) != len(labels):
+        raise ValueError("labels must not contain duplicates")
     truth = np.asarray(y)
     predicted = np.asarray(prediction)
-    labels = list(labels)
-    if truth.ndim != 1 or predicted.ndim != 1 or len(truth) != len(predicted):
-        raise ValueError("y and prediction must be aligned one-dimensional arrays")
+    if truth.ndim != 1 or predicted.ndim != 1 or len(truth) == 0 or len(truth) != len(predicted):
+        raise ValueError("y and prediction must be aligned nonempty one-dimensional arrays")
     if fatal_label not in labels:
         raise ValueError("fatal_label must be present in labels")
 
     fatal_rows = truth == fatal_label
+    # A fatal-row prediction outside labels would vanish from the missed
+    # breakdown while still counting in "missed", so reject it up front.
+    fatal_predictions = predicted[fatal_rows]
+    if fatal_predictions.size and not set(fatal_predictions.tolist()) <= set(labels):
+        raise ValueError("fatal-row predictions must be among labels")
     total = int(fatal_rows.sum())
     correctly_classified = int(np.sum(fatal_rows & (predicted == fatal_label)))
     missed_predictions = [

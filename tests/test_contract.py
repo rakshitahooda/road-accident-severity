@@ -331,6 +331,51 @@ def test_validation_fatal_error_analysis_rejects_misaligned_rows():
         fatal_error_analysis(["Fatal injury"], [], ["Fatal injury", "Slight Injury"])
 
 
+def test_validation_fatal_error_analysis_missed_counts_reconcile():
+    from roadlab.train import fatal_error_analysis
+
+    result = fatal_error_analysis(
+        ["Fatal injury", "Fatal injury", "Fatal injury", "Serious Injury"],
+        ["Serious Injury", "Slight Injury", "Serious Injury", "Fatal injury"],
+        ["Fatal injury", "Serious Injury", "Slight Injury"],
+    )
+
+    assert result["missed"] == 3
+    assert sum(item["count"] for item in result["missed_predictions"]) == result["missed"]
+
+
+def test_validation_fatal_error_analysis_rejects_empty_arrays():
+    from roadlab.train import fatal_error_analysis
+
+    with pytest.raises(ValueError, match="nonempty"):
+        fatal_error_analysis([], [], ["Fatal injury", "Slight Injury"])
+
+
+@pytest.mark.parametrize("labels", [
+    "Fatal injury",
+    ["Fatal injury", "Fatal injury"],
+    ["Fatal injury", ""],
+    ["Fatal injury", 3],
+    [],
+])
+def test_validation_fatal_error_analysis_rejects_bad_labels(labels):
+    from roadlab.train import fatal_error_analysis
+
+    with pytest.raises(ValueError):
+        fatal_error_analysis(["Fatal injury"], ["Fatal injury"], labels)
+
+
+def test_validation_fatal_error_analysis_rejects_unknown_fatal_prediction():
+    from roadlab.train import fatal_error_analysis
+
+    with pytest.raises(ValueError, match="among labels"):
+        fatal_error_analysis(
+            ["Fatal injury", "Slight Injury"],
+            ["Unknown severity", "Slight Injury"],
+            ["Fatal injury", "Slight Injury"],
+        )
+
+
 def test_profile_cluster_bootstrap_is_reproducible():
     import numpy as np
     from roadlab.train import profile_cluster_bootstrap_macro_f1
