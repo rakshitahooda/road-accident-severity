@@ -63,10 +63,25 @@ def per_class_recall_intervals(y, prediction, labels):
     predicted = np.asarray(prediction)
     if truth.ndim != 1 or predicted.ndim != 1 or len(truth) == 0 or len(truth) != len(predicted):
         raise ValueError("y and prediction must be aligned nonempty one-dimensional arrays")
-    if not labels or len(set(labels)) != len(labels):
+    if isinstance(labels, (str, bytes)):
         raise ValueError("labels must be a nonempty sequence of unique classes")
+    try:
+        label_list = list(labels)
+        label_set = set(label_list)
+    except TypeError as exc:
+        raise ValueError("labels must be a nonempty sequence of unique classes") from exc
+    if not label_list or len(label_set) != len(label_list):
+        raise ValueError("labels must be a nonempty sequence of unique classes")
+    if any(not isinstance(label, str) or not label.strip() for label in label_list):
+        raise ValueError("labels must be nonempty strings")
+    try:
+        unknown = (set(truth.tolist()) | set(predicted.tolist())) - label_set
+    except TypeError as exc:
+        raise ValueError("y and prediction must only contain values listed in labels") from exc
+    if unknown:
+        raise ValueError("y and prediction must only contain values listed in labels")
     results = []
-    for label in labels:
+    for label in label_list:
         selected = truth == label
         total = int(selected.sum())
         if total == 0:

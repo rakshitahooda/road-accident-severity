@@ -485,6 +485,28 @@ def test_per_class_recall_intervals_report_counts_and_small_sample_uncertainty()
     assert rows[2]["wilson_95_ci"][1] == 1.0
 
 
+def test_per_class_recall_intervals_reject_invalid_labels_and_values():
+    from roadlab.train import per_class_recall_intervals
+
+    labels = ["Fatal injury", "Serious Injury"]
+    with pytest.raises(ValueError, match="labels must be a nonempty sequence"):
+        per_class_recall_intervals(["Fatal injury"], ["Fatal injury"], "Fatal injury")
+    with pytest.raises(ValueError, match="labels must be a nonempty sequence"):
+        per_class_recall_intervals(["Fatal injury"], ["Fatal injury"], [])
+    with pytest.raises(ValueError, match="labels must be a nonempty sequence"):
+        per_class_recall_intervals(
+            ["Fatal injury"], ["Fatal injury"], ["Fatal injury", "Fatal injury"]
+        )
+    with pytest.raises(ValueError, match="labels must be nonempty strings"):
+        per_class_recall_intervals(["Fatal injury"], ["Fatal injury"], ["Fatal injury", ""])
+    with pytest.raises(ValueError, match="labels must be nonempty strings"):
+        per_class_recall_intervals(["Fatal injury"], ["Fatal injury"], ["Fatal injury", None])
+    with pytest.raises(ValueError, match="only contain values listed in labels"):
+        per_class_recall_intervals(["Fatal injury", "Slight Injury"], ["Fatal injury", "Fatal injury"], labels)
+    with pytest.raises(ValueError, match="only contain values listed in labels"):
+        per_class_recall_intervals(["Fatal injury"], ["Slight Injury"], labels)
+
+
 def test_metadata_includes_intervals_for_each_test_class():
     metrics = client.get("/api/metadata").json()["metrics"]
     rows = metrics["selected_per_class_recall_intervals"]
