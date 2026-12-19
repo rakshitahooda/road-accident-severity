@@ -208,6 +208,20 @@ def test_fatal_score_calibration_rejects_invalid_inputs(truth, scores, n_bins, m
     with pytest.raises(ValueError, match=match):
         fatal_score_calibration(truth, scores, n_bins=n_bins)
 
+def test_fatal_score_calibration_rejects_absent_or_blank_fatal_label():
+    from roadlab.train import fatal_score_calibration
+
+    truth = ["Fatal injury", "Slight Injury"]
+    scores = [.5, .5]
+    for bad in ("", "   ", None, 3):
+        with pytest.raises(ValueError, match="nonempty string"):
+            fatal_score_calibration(truth, scores, fatal_label=bad)
+    with pytest.raises(ValueError, match="must occur in y"):
+        fatal_score_calibration(truth, scores, fatal_label="Fatal")
+    with pytest.raises(ValueError, match="must occur in y"):
+        fatal_score_calibration(["Slight Injury"], [.5], fatal_label="Fatal injury")
+
+
 def test_grouped_cv_splits_keep_feature_profiles_together():
     import numpy as np
     from roadlab.train import grouped_cv_splits
@@ -291,6 +305,20 @@ def test_fatal_score_threshold_curve_rejects_invalid_inputs(truth, scores, thres
 
     with pytest.raises(ValueError, match=match):
         fatal_score_threshold_curve(truth, scores, thresholds=thresholds)
+
+
+def test_fatal_score_threshold_curve_rejects_absent_or_blank_fatal_label():
+    from roadlab.train import fatal_score_threshold_curve
+
+    truth = ["Fatal injury", "Slight Injury"]
+    scores = [.5, .5]
+    for bad in ("", "   ", None, 3):
+        with pytest.raises(ValueError, match="nonempty string"):
+            fatal_score_threshold_curve(truth, scores, fatal_label=bad)
+    with pytest.raises(ValueError, match="must occur in y"):
+        fatal_score_threshold_curve(truth, scores, fatal_label="Fatal")
+    with pytest.raises(ValueError, match="must occur in y"):
+        fatal_score_threshold_curve(["Slight Injury"], [.5], fatal_label="Fatal injury")
 
 
 def test_validation_fatal_error_analysis_uses_aggregate_counts():

@@ -149,6 +149,11 @@ def fatal_score_threshold_curve(y, fatal_scores, thresholds=None, fatal_label="F
             or np.any((cutoffs < 0) | (cutoffs > 1)) or len(np.unique(cutoffs)) != len(cutoffs)):
         raise ValueError("thresholds must be unique finite values between zero and one")
 
+    if not isinstance(fatal_label, str) or not fatal_label.strip():
+        raise ValueError("fatal_label must be a nonempty string")
+    if not np.any(truth == fatal_label):
+        raise ValueError("fatal_label must occur in y")
+
     is_fatal = truth == fatal_label
     fatal_rows = int(is_fatal.sum())
     nonfatal_rows = int((~is_fatal).sum())
@@ -180,6 +185,11 @@ def fatal_score_calibration(y, fatal_scores, n_bins=10, fatal_label="Fatal injur
         raise ValueError("fatal_scores must be finite values between zero and one")
     if isinstance(n_bins, (bool, np.bool_)) or not isinstance(n_bins, (int, np.integer)) or n_bins < 2:
         raise ValueError("n_bins must be an integer of at least two")
+
+    if not isinstance(fatal_label, str) or not fatal_label.strip():
+        raise ValueError("fatal_label must be a nonempty string")
+    if not np.any(truth == fatal_label):
+        raise ValueError("fatal_label must occur in y")
 
     observed_fatal = truth == fatal_label
     assignments = np.minimum((scores * n_bins).astype(int), n_bins - 1)
