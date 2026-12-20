@@ -481,6 +481,11 @@ def test_profile_cluster_fatal_recall_bootstrap_rejects_invalid_rows():
         profile_cluster_bootstrap_fatal_recall(["Fatal injury"], ["Fatal injury"], [None])
     with pytest.raises(ValueError, match="occur"):
         profile_cluster_bootstrap_fatal_recall(["Slight Injury"], ["Slight Injury"], ["group"])
+    for bad_fatal_label in ("", "   ", None, 3):
+        with pytest.raises(ValueError, match="nonempty string"):
+            profile_cluster_bootstrap_fatal_recall(
+                ["Fatal injury"], ["Fatal injury"], ["group"], fatal_label=bad_fatal_label
+            )
 
 
 def test_metrics_include_fatal_profile_cluster_bootstrap():

@@ -411,6 +411,8 @@ def profile_cluster_bootstrap_fatal_recall(y, prediction, groups, fatal_label="F
         raise ValueError("y, prediction and groups must be aligned nonempty one-dimensional arrays")
     if isinstance(n_resamples, (bool, np.bool_)) or not isinstance(n_resamples, (int, np.integer)) or n_resamples < 1:
         raise ValueError("n_resamples must be a positive integer")
+    if not isinstance(fatal_label, str) or not fatal_label.strip():
+        raise ValueError("fatal_label must be a nonempty string")
     fatal_rows = truth == fatal_label
     if not fatal_rows.any():
         raise ValueError("fatal_label must occur in y")
