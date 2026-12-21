@@ -328,11 +328,16 @@ def fatal_error_analysis(y, prediction, labels, fatal_label="Fatal injury"):
     """Summarize fatal-labelled validation rows without exporting row-level examples."""
     if isinstance(labels, (str, bytes)):
         raise ValueError("labels must be a sequence of label strings")
-    labels = list(labels)
-    if not labels or any(not isinstance(label, str) or not label for label in labels):
+    try:
+        labels = list(labels)
+    except TypeError as exc:
+        raise ValueError("labels must be a sequence of label strings") from exc
+    if not labels or any(not isinstance(label, str) or not label.strip() for label in labels):
         raise ValueError("labels must be nonempty strings")
     if len(set(labels)) != len(labels):
         raise ValueError("labels must not contain duplicates")
+    if not isinstance(fatal_label, str) or not fatal_label.strip():
+        raise ValueError("fatal_label must be a nonempty string")
     truth = np.asarray(y)
     predicted = np.asarray(prediction)
     if truth.ndim != 1 or predicted.ndim != 1 or len(truth) == 0 or len(truth) != len(predicted):

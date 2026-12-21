@@ -546,3 +546,18 @@ def test_metadata_includes_intervals_for_each_test_class():
     assert [row["label"] for row in rows] == metrics["labels"]
     assert all(0 <= row["correct"] <= row["total"] for row in rows)
     assert all(len(row["wilson_95_ci"]) == 2 for row in rows)
+
+
+def test_validation_fatal_error_analysis_rejects_blank_labels_and_bad_containers():
+    from roadlab.train import fatal_error_analysis
+
+    y = ["Fatal injury"]
+    prediction = ["Slight Injury"]
+    with pytest.raises(ValueError, match="nonempty strings"):
+        fatal_error_analysis(y, prediction, ["Fatal injury", "  "])
+    with pytest.raises(ValueError, match="sequence of label strings"):
+        fatal_error_analysis(y, prediction, None)
+    with pytest.raises(ValueError, match="fatal_label must be a nonempty string"):
+        fatal_error_analysis(y, prediction, ["Fatal injury", "Slight Injury"], fatal_label=" ")
+    with pytest.raises(ValueError, match="fatal_label must be a nonempty string"):
+        fatal_error_analysis(y, prediction, ["Fatal injury", "Slight Injury"], fatal_label=7)
