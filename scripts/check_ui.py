@@ -10,8 +10,16 @@ with sync_playwright() as p:
     page = browser.new_page(viewport={"width": 1440, "height": 1100}, device_scale_factor=1)
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
+    page.route(
+        "**/static/app.js",
+        lambda route: route.fulfill(
+            status=200, content_type="application/javascript", body=""
+        ),
+    )
     page.goto("http://127.0.0.1:8000")
     assert page.locator('#run').is_disabled()
+    page.unroute("**/static/app.js")
+    page.reload()
     page.wait_for_function("document.querySelector('#status').textContent.includes('Model ready')")
     assert page.locator('#run').is_enabled()
     tabs = page.get_by_role('tab')
