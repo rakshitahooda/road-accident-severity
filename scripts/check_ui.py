@@ -11,7 +11,9 @@ with sync_playwright() as p:
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
     page.goto("http://127.0.0.1:8000")
+    assert page.locator('#run').is_disabled()
     page.wait_for_function("document.querySelector('#status').textContent.includes('Model ready')")
+    assert page.locator('#run').is_enabled()
     tabs = page.get_by_role('tab')
     assert tabs.count() == 3
     assert tabs.nth(0).get_attribute('aria-selected') == 'true'
