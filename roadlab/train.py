@@ -32,11 +32,52 @@ def dump(path, value):
 
 
 def evaluate(y, prediction, probabilities, labels):
-    return {"accuracy": accuracy_score(y, prediction), "balanced_accuracy": balanced_accuracy_score(y, prediction),
-            "macro_f1": f1_score(y, prediction, average="macro", zero_division=0),
-            "log_loss": log_loss(y, probabilities, labels=labels),
-            "per_class": classification_report(y, prediction, labels=labels, output_dict=True, zero_division=0),
-            "confusion_matrix": confusion_matrix(y, prediction, labels=labels).tolist()}
+    """Score one fixed holdout, rejecting misaligned or malformed inputs first.
+
+    sklearn would otherwise raise assorted errors (or silently score a
+    probability matrix whose columns do not match labels), so the aligned
+    rows, label list and one probability row per observation are checked
+    here with one clear message each.
+    """
+    if isinstance(labels, (str, bytes)):
+        raise ValueError("labels must be a nonempty sequence of unique classes")
+    try:
+        label_list = list(labels)
+        label_set = set(label_list)
+    except TypeError as exc:
+        raise ValueError("labels must be a nonempty sequence of unique classes") from exc
+    if not label_list or len(label_set) != len(label_list):
+        raise ValueError("labels must be a nonempty sequence of unique classes")
+    if any(not isinstance(label, str) or not label.strip() for label in label_list):
+        raise ValueError("labels must be nonempty strings")
+    truth = np.asarray(y)
+    predicted = np.asarray(prediction)
+    if truth.ndim != 1 or predicted.ndim != 1 or len(truth) == 0 or len(truth) != len(predicted):
+        raise ValueError("y and prediction must be aligned nonempty one-dimensional arrays")
+    try:
+        unknown = (set(truth.tolist()) | set(predicted.tolist())) - label_set
+    except TypeError as exc:
+        raise ValueError("y and prediction must only contain values listed in labels") from exc
+    if unknown:
+        raise ValueError("y and prediction must only contain values listed in labels")
+    raw_probabilities = np.asarray(probabilities)
+    if raw_probabilities.dtype == bool or raw_probabilities.dtype == object:
+        raise ValueError("probabilities must be numeric values between zero and one")
+    try:
+        probs = raw_probabilities.astype(float)
+    except (TypeError, ValueError) as exc:
+        raise ValueError("probabilities must be numeric values between zero and one") from exc
+    if probs.ndim != 2 or probs.shape != (len(truth), len(label_list)):
+        raise ValueError("probabilities must have one row per observation and one column per label")
+    if not np.isfinite(probs).all() or np.any((probs < 0) | (probs > 1)):
+        raise ValueError("probabilities must be finite values between zero and one")
+    if not np.allclose(probs.sum(axis=1), 1.0, rtol=0, atol=1e-6):
+        raise ValueError("probability rows must sum to one")
+    return {"accuracy": accuracy_score(truth, predicted), "balanced_accuracy": balanced_accuracy_score(truth, predicted),
+            "macro_f1": f1_score(truth, predicted, average="macro", zero_division=0),
+            "log_loss": log_loss(truth, probs, labels=label_list),
+            "per_class": classification_report(truth, predicted, labels=label_list, output_dict=True, zero_division=0),
+            "confusion_matrix": confusion_matrix(truth, predicted, labels=label_list).tolist()}
 
 
 def wilson_interval(successes, trials):

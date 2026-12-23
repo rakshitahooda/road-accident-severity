@@ -561,3 +561,40 @@ def test_validation_fatal_error_analysis_rejects_blank_labels_and_bad_containers
         fatal_error_analysis(y, prediction, ["Fatal injury", "Slight Injury"], fatal_label=" ")
     with pytest.raises(ValueError, match="fatal_label must be a nonempty string"):
         fatal_error_analysis(y, prediction, ["Fatal injury", "Slight Injury"], fatal_label=7)
+
+
+def test_evaluate_reports_holdout_scores():
+    from roadlab.train import evaluate
+
+    labels = ["Fatal injury", "Slight Injury"]
+    result = evaluate(
+        ["Fatal injury", "Slight Injury"],
+        ["Fatal injury", "Fatal injury"],
+        [[0.9, 0.1], [0.6, 0.4]],
+        labels,
+    )
+    assert result["accuracy"] == pytest.approx(0.5)
+    assert result["confusion_matrix"] == [[1, 0], [1, 0]]
+    assert result["per_class"]["Fatal injury"]["support"] == 1
+
+
+@pytest.mark.parametrize(("y", "prediction", "probabilities", "labels", "match"), [
+    (["Fatal injury"], [], [[1.0]], ["Fatal injury"], "aligned"),
+    ([], [], [], ["Fatal injury"], "aligned"),
+    (["Fatal injury"], ["Fatal injury"], [[1.0]], "Fatal injury", "unique classes"),
+    (["Fatal injury"], ["Fatal injury"], [[1.0]], [], "unique classes"),
+    (["Fatal injury"], ["Fatal injury"], [[1.0]], ["Fatal injury", "Fatal injury"], "unique classes"),
+    (["Fatal injury"], ["Fatal injury"], [[1.0, 0.0]], ["Fatal injury", ""], "nonempty strings"),
+    (["Fatal injury"], ["Slight Injury"], [[0.5, 0.5]], ["Fatal injury", "Serious Injury"], "only contain values"),
+    (["Fatal injury"], ["Fatal injury"], [[1.0]], ["Fatal injury", "Slight Injury"], "one column per label"),
+    (["Fatal injury"], ["Fatal injury"], [[float("nan"), 0.1]], ["Fatal injury", "Slight Injury"], "finite"),
+    (["Fatal injury"], ["Fatal injury"], [[1.2, -0.2]], ["Fatal injury", "Slight Injury"], "between zero and one"),
+    (["Fatal injury"], ["Fatal injury"], [[0.5, 0.4]], ["Fatal injury", "Slight Injury"], "sum to one"),
+    (["Fatal injury"], ["Fatal injury"], [["a", "b"]], ["Fatal injury", "Slight Injury"], "numeric"),
+    (["Fatal injury"], ["Fatal injury"], [[True, False]], ["Fatal injury", "Slight Injury"], "numeric"),
+])
+def test_evaluate_rejects_invalid_inputs(y, prediction, probabilities, labels, match):
+    from roadlab.train import evaluate
+
+    with pytest.raises(ValueError, match=match):
+        evaluate(y, prediction, probabilities, labels)
