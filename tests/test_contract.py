@@ -598,3 +598,32 @@ def test_evaluate_rejects_invalid_inputs(y, prediction, probabilities, labels, m
 
     with pytest.raises(ValueError, match=match):
         evaluate(y, prediction, probabilities, labels)
+
+
+def test_features_from_raw_derives_hour_and_rejects_bad_inputs():
+    import pandas as pd
+
+    from roadlab.core import CATEGORICAL, FEATURES, features_from_raw
+
+    good = pd.DataFrame({
+        "Time": ["1:06:00", "17:02:00"],
+        "Number_of_vehicles_involved": [2, 1],
+        **{column: ["x", "y"] for column in CATEGORICAL},
+    })
+    result = features_from_raw(good)
+    assert list(result.columns) == FEATURES
+    assert result["Hour"].tolist() == [1, 17]
+    with pytest.raises(ValueError, match="DataFrame"):
+        features_from_raw([{"Time": "01:00:00"}])
+    with pytest.raises(ValueError, match="missing required columns"):
+        features_from_raw(good.drop(columns=["Time"]))
+    with pytest.raises(ValueError, match="missing required columns"):
+        features_from_raw(good.drop(columns=[CATEGORICAL[0]]))
+    bad_time = good.copy()
+    bad_time.loc[0, "Time"] = "not-a-time"
+    with pytest.raises(ValueError, match="HH:MM:SS"):
+        features_from_raw(bad_time)
+    missing_time = good.copy()
+    missing_time.loc[1, "Time"] = None
+    with pytest.raises(ValueError, match="HH:MM:SS"):
+        features_from_raw(missing_time)

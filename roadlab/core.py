@@ -13,8 +13,17 @@ SHA256 = "975716a9e7014e5f49eaca3cf7ba282f3fa7a36db3a30fca79d7cb42e06df053"
 
 
 def features_from_raw(raw):
+    if not isinstance(raw, pd.DataFrame):
+        raise ValueError("raw must be a pandas DataFrame")
+    required = ["Time", "Number_of_vehicles_involved", *CATEGORICAL]
+    missing = [column for column in required if column not in raw.columns]
+    if missing:
+        raise ValueError("raw is missing required columns: " + ", ".join(missing))
     frame = raw.copy()
-    frame["Hour"] = pd.to_datetime(frame["Time"], format="%H:%M:%S", errors="coerce").dt.hour
+    parsed = pd.to_datetime(frame["Time"], format="%H:%M:%S", errors="coerce")
+    if parsed.isna().any():
+        raise ValueError("Time values must match the HH:MM:SS format")
+    frame["Hour"] = parsed.dt.hour
     return frame[FEATURES]
 
 
