@@ -600,6 +600,17 @@ def test_evaluate_rejects_invalid_inputs(y, prediction, probabilities, labels, m
         evaluate(y, prediction, probabilities, labels)
 
 
+def test_validation_rejects_bad_record_and_schema_shapes(example):
+    schema = json.loads((ROOT / "artifacts/schema.json").read_text())
+    for bad_record in (None, [], "record", 42):
+        with pytest.raises(ValueError, match="record must be an object"):
+            validate_record(bad_record, schema)
+    for bad_schema in (None, {}, {"categories": {}}, {"categories": {"Day_of_week": ["Monday"]}}, []):
+        with pytest.raises(ValueError, match="schema must define supported categories"):
+            validate_record(example, bad_schema)
+    assert set(validate_record(example, schema)) == set(FEATURES)
+
+
 def test_features_from_raw_derives_hour_and_rejects_bad_inputs():
     import pandas as pd
 

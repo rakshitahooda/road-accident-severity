@@ -29,6 +29,14 @@ def features_from_raw(raw):
 
 def validate_record(record, schema):
     """Reject silent schema drift; missing values must be explicit nulls."""
+    if not isinstance(record, dict):
+        raise ValueError("record must be an object with exactly these fields: " + ", ".join(FEATURES))
+    categories = schema.get("categories") if isinstance(schema, dict) else None
+    if not isinstance(categories, dict) or any(
+        key not in categories or not isinstance(categories[key], (list, tuple, set))
+        for key in CATEGORICAL
+    ):
+        raise ValueError("schema must define supported categories for every categorical feature")
     if set(record) != set(FEATURES):
         raise ValueError("Expected exactly these fields: " + ", ".join(FEATURES))
     result = {}
