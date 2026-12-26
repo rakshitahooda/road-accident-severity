@@ -24,6 +24,10 @@ def features_from_raw(raw):
     if parsed.isna().any():
         raise ValueError("Time values must match the HH:MM:SS format")
     frame["Hour"] = parsed.dt.hour
+    vehicles = pd.to_numeric(frame["Number_of_vehicles_involved"], errors="coerce")
+    if vehicles.isna().any() or not vehicles.apply(lambda value: float(value).is_integer() and value >= 1).all():
+        raise ValueError("Number_of_vehicles_involved must be positive whole numbers")
+    frame["Number_of_vehicles_involved"] = vehicles
     return frame[FEATURES]
 
 

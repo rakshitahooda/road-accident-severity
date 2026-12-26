@@ -624,6 +624,7 @@ def test_features_from_raw_derives_hour_and_rejects_bad_inputs():
     result = features_from_raw(good)
     assert list(result.columns) == FEATURES
     assert result["Hour"].tolist() == [1, 17]
+    assert result["Number_of_vehicles_involved"].tolist() == [2, 1]
     with pytest.raises(ValueError, match="DataFrame"):
         features_from_raw([{"Time": "01:00:00"}])
     with pytest.raises(ValueError, match="missing required columns"):
@@ -638,3 +639,8 @@ def test_features_from_raw_derives_hour_and_rejects_bad_inputs():
     missing_time.loc[1, "Time"] = None
     with pytest.raises(ValueError, match="HH:MM:SS"):
         features_from_raw(missing_time)
+    for bad_vehicles_value in ("two", None, 0, -1, 1.5, float("nan")):
+        bad_vehicles = good.copy()
+        bad_vehicles["Number_of_vehicles_involved"] = [bad_vehicles_value, 1]
+        with pytest.raises(ValueError, match="positive whole numbers"):
+            features_from_raw(bad_vehicles)
