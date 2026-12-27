@@ -19,6 +19,8 @@ def features_from_raw(raw):
     missing = [column for column in required if column not in raw.columns]
     if missing:
         raise ValueError("raw is missing required columns: " + ", ".join(missing))
+    if len(raw) == 0:
+        raise ValueError("raw must contain at least one row")
     frame = raw.copy()
     parsed = pd.to_datetime(frame["Time"], format="%H:%M:%S", errors="coerce")
     if parsed.isna().any():

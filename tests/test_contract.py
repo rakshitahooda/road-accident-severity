@@ -644,3 +644,5 @@ def test_features_from_raw_derives_hour_and_rejects_bad_inputs():
         bad_vehicles["Number_of_vehicles_involved"] = [bad_vehicles_value, 1]
         with pytest.raises(ValueError, match="positive whole numbers"):
             features_from_raw(bad_vehicles)
+    with pytest.raises(ValueError, match="at least one row"):
+        features_from_raw(good.iloc[0:0])
