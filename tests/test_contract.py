@@ -639,10 +639,13 @@ def test_features_from_raw_derives_hour_and_rejects_bad_inputs():
     missing_time.loc[1, "Time"] = None
     with pytest.raises(ValueError, match="HH:MM:SS"):
         features_from_raw(missing_time)
-    for bad_vehicles_value in ("two", None, 0, -1, 1.5, float("nan")):
+    for bad_vehicles_value in ("two", None, 0, -1, 1.5, float("nan"), True, False):
         bad_vehicles = good.copy()
         bad_vehicles["Number_of_vehicles_involved"] = [bad_vehicles_value, 1]
         with pytest.raises(ValueError, match="positive whole numbers"):
             features_from_raw(bad_vehicles)
     with pytest.raises(ValueError, match="at least one row"):
         features_from_raw(good.iloc[0:0])
+    duplicated_time = pd.concat([good, good[["Time"]]], axis=1)
+    with pytest.raises(ValueError, match="duplicate columns"):
+        features_from_raw(duplicated_time)

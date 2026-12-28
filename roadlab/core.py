@@ -1,5 +1,6 @@
 """Shared contract: training and inference use exactly the same raw features."""
 from pathlib import Path
+import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -19,6 +20,9 @@ def features_from_raw(raw):
     missing = [column for column in required if column not in raw.columns]
     if missing:
         raise ValueError("raw is missing required columns: " + ", ".join(missing))
+    duplicated = [column for column in required if list(raw.columns).count(column) > 1]
+    if duplicated:
+        raise ValueError("raw must not contain duplicate columns: " + ", ".join(duplicated))
     if len(raw) == 0:
         raise ValueError("raw must contain at least one row")
     frame = raw.copy()
@@ -26,7 +30,11 @@ def features_from_raw(raw):
     if parsed.isna().any():
         raise ValueError("Time values must match the HH:MM:SS format")
     frame["Hour"] = parsed.dt.hour
-    vehicles = pd.to_numeric(frame["Number_of_vehicles_involved"], errors="coerce")
+    vehicle_values = frame["Number_of_vehicles_involved"]
+    if (pd.api.types.is_bool_dtype(vehicle_values)
+            or vehicle_values.apply(lambda value: isinstance(value, (bool, np.bool_))).any()):
+        raise ValueError("Number_of_vehicles_involved must be positive whole numbers")
+    vehicles = pd.to_numeric(vehicle_values, errors="coerce")
     if vehicles.isna().any() or not vehicles.apply(lambda value: float(value).is_integer() and value >= 1).all():
         raise ValueError("Number_of_vehicles_involved must be positive whole numbers")
     frame["Number_of_vehicles_involved"] = vehicles
