@@ -429,6 +429,8 @@ def profile_cluster_bootstrap_macro_f1(y, prediction, groups, labels, n_resample
         raise ValueError("labels must be a nonempty sequence of unique classes")
     if isinstance(n_resamples, (bool, np.bool_)) or not isinstance(n_resamples, (int, np.integer)) or n_resamples < 1:
         raise ValueError("n_resamples must be a positive integer")
+    if isinstance(seed, (bool, np.bool_)) or not isinstance(seed, (int, np.integer)) or seed < 0:
+        raise ValueError("seed must be a nonnegative integer")
     group_codes, unique_groups = pd.factorize(group_values, sort=False)
     if (group_codes < 0).any():
         raise ValueError("groups must not contain missing values")
@@ -457,6 +459,8 @@ def profile_cluster_bootstrap_fatal_recall(y, prediction, groups, fatal_label="F
         raise ValueError("y, prediction and groups must be aligned nonempty one-dimensional arrays")
     if isinstance(n_resamples, (bool, np.bool_)) or not isinstance(n_resamples, (int, np.integer)) or n_resamples < 1:
         raise ValueError("n_resamples must be a positive integer")
+    if isinstance(seed, (bool, np.bool_)) or not isinstance(seed, (int, np.integer)) or seed < 0:
+        raise ValueError("seed must be a nonnegative integer")
     if not isinstance(fatal_label, str) or not fatal_label.strip():
         raise ValueError("fatal_label must be a nonempty string")
     fatal_rows = truth == fatal_label

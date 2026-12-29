@@ -450,6 +450,10 @@ def test_profile_cluster_bootstrap_macro_f1_rejects_invalid_inputs():
         with pytest.raises(ValueError, match="positive integer"):
             profile_cluster_bootstrap_macro_f1(
                 truth, predicted, groups, labels, n_resamples=bad_resamples)
+    for bad_seed in (-1, True, 1.5, "42"):
+        with pytest.raises(ValueError, match="seed must be a nonnegative integer"):
+            profile_cluster_bootstrap_macro_f1(
+                truth, predicted, groups, labels, seed=bad_seed)
 
 
 def test_profile_cluster_bootstrap_fatal_recall_is_reproducible_and_counted():
@@ -485,6 +489,11 @@ def test_profile_cluster_fatal_recall_bootstrap_rejects_invalid_rows():
         with pytest.raises(ValueError, match="nonempty string"):
             profile_cluster_bootstrap_fatal_recall(
                 ["Fatal injury"], ["Fatal injury"], ["group"], fatal_label=bad_fatal_label
+            )
+    for bad_seed in (-1, True, 1.5, "42"):
+        with pytest.raises(ValueError, match="seed must be a nonnegative integer"):
+            profile_cluster_bootstrap_fatal_recall(
+                ["Fatal injury"], ["Fatal injury"], ["group"], seed=bad_seed
             )
 
 
