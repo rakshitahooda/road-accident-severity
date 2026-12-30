@@ -307,6 +307,19 @@ def test_fatal_score_threshold_curve_rejects_invalid_inputs(truth, scores, thres
         fatal_score_threshold_curve(truth, scores, thresholds=thresholds)
 
 
+@pytest.mark.parametrize("scores", [["0.5"], [True], ["bad"]])
+def test_fatal_score_functions_reject_coerced_scores_and_thresholds(scores):
+    from roadlab.train import fatal_score_calibration, fatal_score_threshold_curve
+
+    truth = ["Fatal injury"]
+    with pytest.raises(ValueError, match="fatal_scores"):
+        fatal_score_threshold_curve(truth, scores)
+    with pytest.raises(ValueError, match="fatal_scores"):
+        fatal_score_calibration(truth, scores)
+    with pytest.raises(ValueError, match="thresholds"):
+        fatal_score_threshold_curve(truth, [.5], thresholds=scores)
+
+
 def test_fatal_score_threshold_curve_rejects_absent_or_blank_fatal_label():
     from roadlab.train import fatal_score_threshold_curve
 

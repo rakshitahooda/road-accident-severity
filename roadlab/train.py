@@ -27,6 +27,16 @@ from sklearn.tree import DecisionTreeClassifier
 from roadlab.core import ROOT, FEATURES, NUMERIC, CATEGORICAL, TARGET, SEED, SOURCE, SHA256, features_from_raw
 
 
+def _scores_as_float(values, message):
+    try:
+        raw = np.asarray(values)
+    except (TypeError, ValueError) as exc:
+        raise ValueError(message) from exc
+    if raw.dtype.kind not in "fiu":
+        raise ValueError(message)
+    return raw.astype(float)
+
+
 def dump(path, value):
     path.write_text(json.dumps(value, indent=2, allow_nan=False) + "\n")
 
@@ -177,7 +187,7 @@ def grouped_cv_splits(y, groups, n_splits=5):
 def fatal_score_threshold_curve(y, fatal_scores, thresholds=None, fatal_label="Fatal injury"):
     """Describe fatal-score cutoffs without selecting a threshold or using test rows."""
     truth = np.asarray(y)
-    scores = np.asarray(fatal_scores, dtype=float)
+    scores = _scores_as_float(fatal_scores, "fatal_scores must be finite values between zero and one")
     if truth.ndim != 1 or scores.ndim != 1 or len(truth) == 0 or len(truth) != len(scores):
         raise ValueError("y and fatal_scores must be aligned nonempty one-dimensional arrays")
     if not np.isfinite(scores).all() or np.any((scores < 0) | (scores > 1)):
@@ -185,7 +195,7 @@ def fatal_score_threshold_curve(y, fatal_scores, thresholds=None, fatal_label="F
     if thresholds is None:
         cutoffs = np.round(np.arange(0, 1.0001, .05), 2)
     else:
-        cutoffs = np.asarray(thresholds, dtype=float)
+        cutoffs = _scores_as_float(thresholds, "thresholds must be unique finite values between zero and one")
     if (cutoffs.ndim != 1 or not len(cutoffs) or not np.isfinite(cutoffs).all()
             or np.any((cutoffs < 0) | (cutoffs > 1)) or len(np.unique(cutoffs)) != len(cutoffs)):
         raise ValueError("thresholds must be unique finite values between zero and one")
@@ -219,7 +229,7 @@ def fatal_score_threshold_curve(y, fatal_scores, thresholds=None, fatal_label="F
 def fatal_score_calibration(y, fatal_scores, n_bins=10, fatal_label="Fatal injury"):
     """Summarize raw fatal-class scores in fixed-width bins; fit no calibrator."""
     truth = np.asarray(y)
-    scores = np.asarray(fatal_scores, dtype=float)
+    scores = _scores_as_float(fatal_scores, "fatal_scores must be finite values between zero and one")
     if truth.ndim != 1 or scores.ndim != 1 or len(truth) == 0 or len(truth) != len(scores):
         raise ValueError("y and fatal_scores must be aligned nonempty one-dimensional arrays")
     if not np.isfinite(scores).all() or np.any((scores < 0) | (scores > 1)):
