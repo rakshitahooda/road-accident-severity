@@ -266,6 +266,10 @@ def test_grouped_cv_splits_rejects_out_of_range_and_bad_inputs():
         grouped_cv_splits(y, groups[:3], n_splits=2)
     with pytest.raises(ValueError, match="missing"):
         grouped_cv_splits(y, np.array([1, 2, None, 4], dtype=object), n_splits=2)
+    with pytest.raises(ValueError, match="y must not contain missing"):
+        grouped_cv_splits(np.array(["a", "b", None, "b"], dtype=object), groups, n_splits=2)
+    with pytest.raises(ValueError, match="y must not contain missing"):
+        grouped_cv_splits(np.array(["a", "b", np.nan, "b"], dtype=object), groups, n_splits=2)
 
 
 def test_fatal_score_threshold_curve_exposes_recall_false_alarm_tradeoff():

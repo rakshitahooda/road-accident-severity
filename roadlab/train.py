@@ -174,6 +174,8 @@ def grouped_cv_splits(y, groups, n_splits=5):
     group_values = np.asarray(groups)
     if truth.ndim != 1 or group_values.ndim != 1 or len(truth) != len(group_values) or not len(truth):
         raise ValueError("y and groups must be aligned nonempty one-dimensional arrays")
+    if pd.isna(truth).any():
+        raise ValueError("y must not contain missing values")
     if pd.isna(group_values).any():
         raise ValueError("groups must not contain missing values")
     if isinstance(n_splits, (bool, np.bool_)) or not isinstance(n_splits, (int, np.integer)):
