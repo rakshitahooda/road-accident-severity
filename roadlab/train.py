@@ -70,13 +70,8 @@ def evaluate(y, prediction, probabilities, labels):
         raise ValueError("y and prediction must only contain values listed in labels") from exc
     if unknown:
         raise ValueError("y and prediction must only contain values listed in labels")
-    raw_probabilities = np.asarray(probabilities)
-    if raw_probabilities.dtype == bool or raw_probabilities.dtype == object:
-        raise ValueError("probabilities must be numeric values between zero and one")
-    try:
-        probs = raw_probabilities.astype(float)
-    except (TypeError, ValueError) as exc:
-        raise ValueError("probabilities must be numeric values between zero and one") from exc
+    probs = _scores_as_float(
+        probabilities, "probabilities must be numeric values between zero and one")
     if probs.ndim != 2 or probs.shape != (len(truth), len(label_list)):
         raise ValueError("probabilities must have one row per observation and one column per label")
     if not np.isfinite(probs).all() or np.any((probs < 0) | (probs > 1)):

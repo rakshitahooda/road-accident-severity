@@ -602,6 +602,13 @@ def test_evaluate_reports_holdout_scores():
     assert result["accuracy"] == pytest.approx(0.5)
     assert result["confusion_matrix"] == [[1, 0], [1, 0]]
     assert result["per_class"]["Fatal injury"]["support"] == 1
+    integer_result = evaluate(
+        ["Fatal injury", "Slight Injury"],
+        ["Fatal injury", "Slight Injury"],
+        [[1, 0], [0, 1]],
+        labels,
+    )
+    assert integer_result["accuracy"] == pytest.approx(1.0)
 
 
 @pytest.mark.parametrize(("y", "prediction", "probabilities", "labels", "match"), [
@@ -618,6 +625,8 @@ def test_evaluate_reports_holdout_scores():
     (["Fatal injury"], ["Fatal injury"], [[0.5, 0.4]], ["Fatal injury", "Slight Injury"], "sum to one"),
     (["Fatal injury"], ["Fatal injury"], [["a", "b"]], ["Fatal injury", "Slight Injury"], "numeric"),
     (["Fatal injury"], ["Fatal injury"], [[True, False]], ["Fatal injury", "Slight Injury"], "numeric"),
+    (["Fatal injury"], ["Fatal injury"], [["0.9", "0.1"]], ["Fatal injury", "Slight Injury"], "numeric"),
+    (["Fatal injury"], ["Fatal injury"], [[0.9, "0.1"]], ["Fatal injury", "Slight Injury"], "numeric"),
 ])
 def test_evaluate_rejects_invalid_inputs(y, prediction, probabilities, labels, match):
     from roadlab.train import evaluate
