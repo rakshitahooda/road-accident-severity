@@ -463,6 +463,12 @@ def test_profile_cluster_bootstrap_macro_f1_rejects_invalid_inputs():
         profile_cluster_bootstrap_macro_f1(truth, predicted, groups, ["fatal", "fatal"])
     with pytest.raises(ValueError, match="unique classes"):
         profile_cluster_bootstrap_macro_f1(truth, predicted, groups, [])
+    for bad_labels in (None, 42, [["fatal"], "serious"]):
+        with pytest.raises(ValueError, match="unique classes"):
+            profile_cluster_bootstrap_macro_f1(truth, predicted, groups, bad_labels)
+    for bad_labels in (["fatal", ""], ["fatal", "  "], ["fatal", 7]):
+        with pytest.raises(ValueError, match="nonempty strings"):
+            profile_cluster_bootstrap_macro_f1(truth, predicted, groups, bad_labels)
     for bad_resamples in (0, 2.5, True):
         with pytest.raises(ValueError, match="positive integer"):
             profile_cluster_bootstrap_macro_f1(

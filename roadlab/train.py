@@ -431,9 +431,15 @@ def profile_cluster_bootstrap_macro_f1(y, prediction, groups, labels, n_resample
         raise ValueError("y, prediction and groups must be aligned nonempty one-dimensional arrays")
     if isinstance(labels, (str, bytes)):
         raise ValueError("labels must be a nonempty sequence of unique classes")
-    labels = list(labels)
-    if not labels or len(set(labels)) != len(labels):
+    try:
+        labels = list(labels)
+        unique_count = len(set(labels))
+    except TypeError as exc:
+        raise ValueError("labels must be a nonempty sequence of unique classes") from exc
+    if not labels or unique_count != len(labels):
         raise ValueError("labels must be a nonempty sequence of unique classes")
+    if any(not isinstance(label, str) or not label.strip() for label in labels):
+        raise ValueError("labels must be nonempty strings")
     if isinstance(n_resamples, (bool, np.bool_)) or not isinstance(n_resamples, (int, np.integer)) or n_resamples < 1:
         raise ValueError("n_resamples must be a positive integer")
     if isinstance(seed, (bool, np.bool_)) or not isinstance(seed, (int, np.integer)) or seed < 0:
